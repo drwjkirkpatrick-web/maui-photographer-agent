@@ -123,15 +123,14 @@ the creative side.
 - Revenue projection comparing current vs optimized pricing
 - Photographer approves all changes — never automatic
 
-**Maui Location Guide** (`location_guide.py`)
-- 10 built-in Maui photography locations with detailed info
-- Each location: best time, best season, access, parking, hike, tide, wind, safety, gear, tips
-- Day-long shooting plan generator (sunrise → midday → sunset)
-- Safety check with danger detection
-- Filter by region or photo category
-- Custom location support
+**Shooting Planner** (`location_guide.py`)
+- Day-long shooting plan generator organized around light conditions (blue hour, golden hour, midday, sunset)
+- Hawaii-specific sun timing by month (sunrise/sunset/golden hour windows)
+- Custom location support — photographers add their own spots
+- General outdoor safety reminders for Maui conditions
+- Pre-shoot safety briefing generator
 
-**Batch Import** (`batch_import.py`)
+**Backup & Export** (`backup_manager.py`)
 - Scan a folder for images (recursive)
 - Auto-detect category from EXIF, filename, and folder name patterns
 - Extract EXIF metadata (camera, lens, settings, date)
@@ -145,6 +144,80 @@ the creative side.
 - Inventory CSV export for spreadsheets
 - Customer CSV export for email marketing
 - One-command full backup: all DBs + all exports + rotation
+
+### v0.3.0 — 10 Website Improvement Modules
+
+**Vercel Deploy** (`vercel_deploy.py`)
+- Generate vercel.json config with routes for all pages
+- Generate static HTML pages (portfolio, store, about, contact)
+- Generate sitemap.xml, robots.txt, and health check API
+- One-command deploy via Vercel CLI (mock mode for testing)
+
+**Portfolio Gallery** (`portfolio_gallery.py`)
+- Professional dark-theme gallery with masonry, grid, and slider layouts
+- Full-screen lightbox viewer with keyboard navigation (prev/next/ESC)
+- Category filter pills and hover overlays (title, location, price)
+- Responsive: 1 column mobile, 2 tablet, 3-4 desktop
+- Lazy loading and smooth CSS transitions
+
+**Print Store Frontend** (`print_store.py`)
+- Complete storefront with product grid, print size selection, and pricing
+- SQLite-backed shopping cart (add, remove, update quantity)
+- Checkout converts cart to an Order via OrderWorkflow
+- Shipping and tax calculation
+- Professional dark-theme HTML matching the portfolio
+
+**Testimonials & Reviews** (`testimonials.py`)
+- Collect customer reviews with 1-5 star ratings
+- Moderation workflow: pending → approved/rejected
+- Aggregate rating calculation with distribution breakdown
+- Auto-rotating testimonials widget HTML
+- Verified purchase badges
+- Mock-seeded sample reviews for testing
+
+**About/Story Page** (`about_page.py`)
+- Auto-generate photographer bio and brand narrative
+- Customizable bio, achievements, process, and Maui connection text
+- Equipment list from EXIF data
+- Professional dark-theme HTML page with CTAs
+- Structured summary for API use
+
+**Contact/Booking Form** (`contact_form.py`)
+- Contact form with inquiry types (print, custom shoot, licensing, other)
+- Preferred date and budget range fields for custom shoots
+- Inquiry management: submit, respond, resolve
+- Auto-response email template generator
+- Inquiry analytics (by status, by type)
+
+**SEO Optimizer** (`seo_optimizer.py`)
+- Meta tags, Open Graph tags, and Twitter Card tags
+- JSON-LD structured data (Photograph/Product, WebSite, Breadcrumbs)
+- Sitemap.xml generation from website listings
+- Robots.txt generation
+- SEO-friendly alt text and image filename generation
+- SEO quality scoring (0-100) with recommendations
+
+**Analytics** (`analytics.py`)
+- Lightweight self-hosted analytics (no third-party scripts)
+- Page view tracking with session management
+- Traffic source detection (social, search, direct, referral)
+- Conversion funnel: visit → gallery → store → checkout
+- Device breakdown (mobile, desktop, tablet)
+- Popular pages and analytics summary
+
+**Newsletter/Email Capture** (`newsletter.py`)
+- Email signup widget HTML
+- Subscriber management with buyer/browser segmentation
+- Collection announcement email generator
+- Limited edition announcement generator
+- Double opt-in and unsubscribe handling
+- CSV export for external email tools
+
+**Social Proof Widget** (`social_proof.py`)
+- Instagram recent posts grid with follower count
+- Star rating badge from testimonials
+- Recent purchase notification popups
+- Combined social proof section for the website
 
 ---
 
@@ -173,9 +246,19 @@ maui_photo/
 │   ├── upload_pipeline.py    # End-to-end photo processing pipeline
 │   ├── customer_crm.py       # Buyer tracking, segmentation, follow-ups
 │   ├── price_optimizer.py    # Dynamic pricing with multipliers
-│   ├── location_guide.py     # 10 Maui locations with safety + shooting advice
+│   ├── location_guide.py     # Shooting planner: sun times, custom locations, safety
 │   ├── batch_import.py       # Folder scan + auto-categorize + bulk import
-│   └── backup_manager.py     # DB backup, rotation, CSV/JSON export
+│   ├── backup_manager.py     # DB backup, rotation, CSV/JSON export
+│   ├── vercel_deploy.py      # Vercel deployment artifact generation
+│   ├── portfolio_gallery.py  # Pro gallery: masonry/grid/slider + lightbox
+│   ├── print_store.py        # Print storefront with cart + checkout
+│   ├── testimonials.py       # Customer reviews + rating widget
+│   ├── about_page.py         # Photographer bio + brand story generator
+│   ├── contact_form.py       # Contact/booking form + inquiry management
+│   ├── seo_optimizer.py      # Meta tags, sitemap, JSON-LD, SEO scoring
+│   ├── analytics.py          # Self-hosted page view + conversion tracking
+│   ├── newsletter.py         # Email capture + announcement generation
+│   └── social_proof.py       # IG feed widget + rating badge + notifications
 ├── main.py                   # Orchestrator — wires all modules
 └── __main__.py               # CLI (16 subcommands)
 ```
@@ -309,11 +392,10 @@ No external ML dependencies. The viral scheduler uses pure-Python EMA.
 
 ## Project Stats
 
-- **23 modules** across core, adapters, and business logic
-- **460 tests** — all passing in mock mode
+- **33 modules** across core, adapters, and business logic
+- **606 tests** — all passing in mock mode
 - **0 external API dependencies** for testing
 - **16 CLI commands** for full workflow management
-- **10 Maui locations** with safety notes and shooting advice
 
 ---
 

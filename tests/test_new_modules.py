@@ -13,7 +13,7 @@ from maui_photo.core.types import (
 from maui_photo.main import MauiPhotoAgent
 from maui_photo.modules.upload_pipeline import UploadPipeline
 from maui_photo.modules.price_optimizer import PriceOptimizer, PriceRecommendation, SEASONAL_MULTIPLIERS
-from maui_photo.modules.location_guide import MauiLocationGuide, LocationInfo, MAUI_LOCATIONS
+from maui_photo.modules.location_guide import ShootingPlanner, CustomLocation, HAWAII_SUN_TIMES
 from maui_photo.modules.batch_import import BatchImporter, FILENAME_PATTERNS
 from maui_photo.modules.backup_manager import BackupManager
 
@@ -146,64 +146,50 @@ class TestPriceOptimizer:
         assert rec.recommended_price <= rec.base_price * 1.51
 
 
-# ──────────────────── Location Guide Tests ──────────────────────────
+# ──────────────────── Shooting Planner Tests ───────────────────────
 
-class TestMauiLocationGuide:
+class TestShootingPlanner:
     @pytest.fixture
-    def guide(self):
-        return MauiLocationGuide(Config(mock_mode=True))
+    def planner(self):
+        return ShootingPlanner(Config(mock_mode=True))
 
-    def test_get_location_exact(self, guide):
-        loc = guide.get_location("kapalua_bay")
-        assert loc is not None
-        assert loc.name == "Kapalua Bay"
+    def test_add_custom_location(self, planner):
+        loc = planner.add_location("My Spot", "sunset", "Notes here")
+        assert loc.name == "My Spot"
+        assert len(planner.list_locations()) == 1
 
-    def test_get_location_fuzzy(self, guide):
-        loc = guide.get_location("Kapalua")
-        assert loc is not None
+    def test_list_locations_empty(self, planner):
+        assert len(planner.list_locations()) == 0
 
-    def test_get_location_not_found(self, guide):
-        assert guide.get_location("Nonexistent Place") is None
+    def test_remove_location(self, planner):
+        planner.add_location("Temp Spot", "anytime")
+        assert planner.remove_location("Temp Spot") is True
+        assert len(planner.list_locations()) == 0
 
-    def test_list_locations(self, guide):
-        locs = guide.list_locations()
-        assert len(locs) >= 8
+    def test_get_sun_times(self, planner):
+        times = planner.get_sun_times(date(2026, 7, 20))
+        assert "sunrise" in times
+        assert "sunset" in times
 
-    def test_list_locations_by_region(self, guide):
-        west_locs = guide.list_locations(region="West")
-        assert all(l.region == "West" for l in west_locs)
+    def test_shooting_plan(self, planner):
+        plan = planner.generate_shooting_plan(date(2026, 7, 20))
+        assert len(plan) >= 4
+        assert all("time" in p and "light" in p for p in plan)
 
-    def test_list_locations_by_category(self, guide):
-        sunset_locs = guide.list_locations(category=PhotoCategory.SUNSET)
-        assert all(PhotoCategory.SUNSET in l.categories for l in sunset_locs)
+    def test_shooting_plan_with_custom_location(self, planner):
+        planner.add_location("Favorite Beach", "sunset")
+        plan = planner.generate_shooting_plan(date(2026, 7, 20))
+        sunset_entry = next(e for e in plan if "evening" in e["light"])
+        assert "Favorite Beach" in sunset_entry["location"]
 
-    def test_best_locations_for_sunset(self, guide):
-        locs = guide.best_locations_for(PhotoCategory.SUNSET, time_of_day="sunset")
-        assert len(locs) > 0
+    def test_safety_reminders(self, planner):
+        tips = planner.safety_reminders()
+        assert len(tips) >= 5
 
-    def test_shooting_plan(self, guide):
-        plan = guide.shooting_plan(date(2026, 7, 20))
-        assert len(plan) >= 3  # At least sunrise, midday, sunset
-        assert all("time" in p and "location" in p for p in plan)
-
-    def test_safety_check(self, guide):
-        safety = guide.safety_check("Haleakalā Summit")
-        assert safety["found"] is True
-        assert len(safety["safety_notes"]) > 0
-
-    def test_safety_check_dangerous(self, guide):
-        safety = guide.safety_check("Big Beach")
-        assert safety["found"] is True
-        assert safety["dangerous"] is True  # Has dangerous shore break
-
-    def test_safety_check_unknown(self, guide):
-        safety = guide.safety_check("Nowhere")
-        assert safety["found"] is False
-
-    def test_all_locations_have_safety_notes(self, guide):
-        """Every location must have safety notes — safety is critical."""
-        for key, loc in MAUI_LOCATIONS.items():
-            assert len(loc.safety_notes) > 0, f"{key} missing safety notes!"
+    def test_safety_briefing(self, planner):
+        briefing = planner.safety_briefing(date(2026, 7, 20))
+        assert "safety_tips" in briefing
+        assert "sun_times" in briefing
 
 
 # ──────────────────── Batch Import Tests ────────────────────────────

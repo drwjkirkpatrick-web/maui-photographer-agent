@@ -50,10 +50,20 @@ from maui_photo.modules.dashboard import DashboardServer
 from maui_photo.modules.security import SecuritySuite
 from maui_photo.modules.customer_crm import CustomerCRM
 from maui_photo.modules.price_optimizer import PriceOptimizer
-from maui_photo.modules.location_guide import MauiLocationGuide
+from maui_photo.modules.location_guide import ShootingPlanner
 from maui_photo.modules.batch_import import BatchImporter
 from maui_photo.modules.backup_manager import BackupManager
 from maui_photo.modules.upload_pipeline import UploadPipeline
+from maui_photo.modules.vercel_deploy import VercelDeploy
+from maui_photo.modules.testimonials import TestimonialsManager
+from maui_photo.modules.about_page import AboutPageGenerator
+from maui_photo.modules.contact_form import ContactFormHandler
+from maui_photo.modules.analytics import AnalyticsTracker
+from maui_photo.modules.newsletter import NewsletterManager
+from maui_photo.modules.social_proof import SocialProofWidget
+from maui_photo.modules.portfolio_gallery import PortfolioGallery
+from maui_photo.modules.print_store import PrintStore
+from maui_photo.modules.seo_optimizer import SEOOptimizer
 
 logger = logging.getLogger(__name__)
 
@@ -82,10 +92,21 @@ class MauiPhotoAgent:
         self.security = SecuritySuite(self.config)
         self.crm = CustomerCRM(self.config)
         self.price_optimizer = PriceOptimizer(self.config)
-        self.location_guide = MauiLocationGuide(self.config)
+        self.location_guide = ShootingPlanner(self.config)
         self.batch_importer = BatchImporter(self.config)
         self.backup = BackupManager(self.config)
         self.upload_pipeline = UploadPipeline(self.config)
+        # Website modules (v0.3.0)
+        self.vercel = VercelDeploy(self.config)
+        self.testimonials = TestimonialsManager(self.config)
+        self.about_page = AboutPageGenerator(self.config)
+        self.contact_form = ContactFormHandler(self.config)
+        self.analytics = AnalyticsTracker(self.config)
+        self.newsletter = NewsletterManager(self.config)
+        self.social_proof = SocialProofWidget(self.config)
+        self.portfolio_gallery = PortfolioGallery(self.config)
+        self.print_store = PrintStore(self.config, self.inventory, self.orders)
+        self.seo = SEOOptimizer(self.config, self.website)
 
         # ── Wire cross-module dependencies ──
         # Curation learns from attribution data

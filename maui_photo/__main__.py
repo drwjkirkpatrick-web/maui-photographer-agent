@@ -337,49 +337,47 @@ def cmd_crm(args: argparse.Namespace) -> None:
 
 
 def cmd_location(args: argparse.Namespace) -> None:
-    """Maui location guide."""
+    """Shooting planner — sun times and custom locations."""
     agent = MauiPhotoAgent()
     if args.list:
         locs = agent.location_guide.list_locations()
-        print(f"\nMaui Photography Locations ({len(locs)})")
-        print("-" * 60)
-        for loc in locs:
-            print(f"  {loc.name:25} ({loc.region:8}) — {loc.best_time_of_day}")
+        if not locs:
+            print("No custom locations yet. Add with: maui_photo location --add 'My Spot' --time sunset")
+        else:
+            print(f"\nCustom Locations ({len(locs)})")
+            print("-" * 40)
+            for loc in locs:
+                print(f"  {loc.name:25} best: {loc.best_time_of_day}")
     elif args.plan:
         from datetime import date as dt_date
-        plan = agent.location_guide.shooting_plan(dt_date.today())
+        plan = agent.location_guide.generate_shooting_plan(dt_date.today())
+        sun = agent.location_guide.get_sun_times(dt_date.today())
         print(f"\nShooting Plan for Today")
+        print(f"Sunrise: {sun['sunrise']} | Sunset: {sun['sunset']}")
         print("=" * 60)
         for entry in plan:
-            print(f"\n  {entry['time']} — {entry['location']} ({entry['category']})")
-            for tip in entry.get("tips", [])[:2]:
+            print(f"\n  {entry['time']} — {entry['light']}")
+            print(f"  Categories: {', '.join(entry['suggested_categories'])}")
+            print(f"  Location: {entry['location']}")
+            for tip in entry["tips"][:2]:
                 print(f"    💡 {tip}")
-            if entry.get("safety"):
-                print(f"    ⚠️  {entry['safety'][:80]}")
+        print(f"\n⚠️  Safety reminders:")
+        for tip in agent.location_guide.safety_reminders()[:3]:
+            print(f"    • {tip}")
     elif args.name:
-        loc = agent.location_guide.get_location(args.name)
-        if loc is None:
+        # Look up a custom location
+        locs = agent.location_guide.list_locations()
+        match = next((l for l in locs if args.name.lower() in l.name.lower()), None)
+        if match:
+            print(f"\n{match.name}")
+            print(f"  Best time: {match.best_time_of_day}")
+            if match.notes:
+                print(f"  Notes: {match.notes}")
+        else:
             print(f"Location not found: {args.name}")
-            return
-        print(f"\n{loc.name} ({loc.region} Maui)")
-        print("=" * 60)
-        print(f"Best time: {loc.best_time_of_day}")
-        print(f"Best season: {loc.best_season}")
-        print(f"Access: {loc.access} (parking: {loc.parking})")
-        if loc.hike_required != "none":
-            print(f"Hike: {loc.hike_required}")
-        print(f"\nDescription: {loc.description}")
-        print(f"\n⚠️  Safety: {loc.safety_notes}")
-        if loc.tide_considerations:
-            print(f"\nTide: {loc.tide_considerations}")
-        if loc.gear_recommendations:
-            print(f"\nGear: {', '.join(loc.gear_recommendations)}")
-        if loc.tips:
-            print("\nTips:")
-            for tip in loc.tips:
-                print(f"  💡 {tip}")
+            print("Add it with: maui_photo location --add 'Name' --time sunset")
     else:
-        print("Use 'location --list', 'location <name>', or 'location --plan'")
+        print("Use 'location --list', 'location --plan', or 'location <name>'")
     agent.close()
 
 
