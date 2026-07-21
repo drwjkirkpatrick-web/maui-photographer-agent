@@ -1,9 +1,13 @@
 # Maui Photographer Agent
 
+**Version 0.3.0**
+
 > A companion agent for self-employed Maui photographers that markets
 > photographs across social media, manages website listings, tracks live
 > inventory, handles custom orders, and learns which social content drives
 > purchases — all visible through an owner-facing web dashboard.
+
+**Repository:** [github.com/drwjkirkpatrick-web/maui-photographer-agent](https://github.com/drwjkirkpatrick-web/maui-photographer-agent)
 
 ---
 
@@ -69,7 +73,7 @@ the creative side.
 - Action buttons — approve posts, advance order status
 - Vanilla JS + CSS — no external frameworks
 
-### v0.2.0 — 10 New Improvement Modules
+### v0.2.0 — 10 Improvement Modules
 
 **Image Processor** (`image_processor.py`)
 - Resize/crop per platform specs (Instagram square/portrait/landscape, Facebook, Pinterest, Twitter)
@@ -130,7 +134,7 @@ the creative side.
 - General outdoor safety reminders for Maui conditions
 - Pre-shoot safety briefing generator
 
-**Backup & Export** (`backup_manager.py`)
+**Batch Import** (`batch_import.py`)
 - Scan a folder for images (recursive)
 - Auto-detect category from EXIF, filename, and folder name patterns
 - Extract EXIF metadata (camera, lens, settings, date)
@@ -302,12 +306,17 @@ python -m maui_photo import /photos/summer_shoot/
 
 Auto-detects categories from filenames/EXIF and imports all images.
 
-### Maui Location Guide
+### Shooting Planner
 
 ```bash
-python -m maui_photo location --list          # List all locations
-python -m maui_photo location "Kapalua"       # Details for a location
-python -m maui_photo location --plan          # Today's shooting plan
+python -m maui_photo location --plan          # Today's shooting plan with sun times
+python -m maui_photo location --list          # List your custom locations
+python -m maui_photo location "My Spot"       # Look up a saved location
+```
+
+Add your own locations:
+```bash
+python -m maui_photo location --add "My Secret Beach" --time sunset --notes "Park at the end of the road"
 ```
 
 ### Photography Advice
@@ -342,6 +351,14 @@ python -m maui_photo backup --full
 
 Backs up all databases, exports catalog to JSON, exports inventory + customers to CSV, rotates old backups.
 
+### Deploy to Vercel
+
+```bash
+python -m maui_photo deploy
+```
+
+Generates vercel.json, static HTML pages (portfolio, store, about, contact), sitemap, and robots.txt — then deploys via Vercel CLI.
+
 ### Start the Dashboard
 
 ```bash
@@ -363,7 +380,7 @@ python -m maui_photo --help
 ## Testing
 
 ```bash
-# Run all 460 tests
+# Run all 606 tests
 python -m pytest
 
 # Run a specific module
@@ -396,9 +413,33 @@ No external ML dependencies. The viral scheduler uses pure-Python EMA.
 - **606 tests** — all passing in mock mode
 - **0 external API dependencies** for testing
 - **16 CLI commands** for full workflow management
+- **3 release versions** — v0.1.0 (core), v0.2.0 (improvements), v0.3.0 (website)
+
+---
+
+## Changelog
+
+### v0.3.0
+- 10 website improvement modules: Vercel deploy, portfolio gallery, print store, testimonials, about page, contact form, SEO optimizer, analytics, newsletter, social proof
+- Location guide refactored: removed hardcoded locations, now a generic shooting planner with custom locations
+- 606 tests, 33 modules total
+
+### v0.2.0
+- 10 improvement modules: image processor, live photo converter, photo advisor, security suite, upload pipeline, customer CRM, price optimizer, shooting planner, batch import, backup manager
+- 460 tests, 23 modules total
+
+### v0.1.0
+- Core system: social media marketing, photo curation, website management, inventory & orders, attribution & learning, viral scheduler, owner dashboard
+- 249 tests, 13 modules total
 
 ---
 
 ## License
 
 MIT
+
+---
+
+## Author
+
+**drwjkirkpatrick-web** — [github.com/drwjkirkpatrick-web](https://github.com/drwjkirkpatrick-web)
