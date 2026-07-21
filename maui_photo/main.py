@@ -47,6 +47,13 @@ from maui_photo.modules.social_media import SocialMediaManager
 from maui_photo.modules.attribution import AttributionTracker
 from maui_photo.modules.viral_scheduler import ViralScheduler
 from maui_photo.modules.dashboard import DashboardServer
+from maui_photo.modules.security import SecuritySuite
+from maui_photo.modules.customer_crm import CustomerCRM
+from maui_photo.modules.price_optimizer import PriceOptimizer
+from maui_photo.modules.location_guide import MauiLocationGuide
+from maui_photo.modules.batch_import import BatchImporter
+from maui_photo.modules.backup_manager import BackupManager
+from maui_photo.modules.upload_pipeline import UploadPipeline
 
 logger = logging.getLogger(__name__)
 
@@ -71,6 +78,14 @@ class MauiPhotoAgent:
         self.attribution = AttributionTracker(self.config)
         self.scheduler = ViralScheduler(self.config)
         self.dashboard = DashboardServer(self.config)
+        # New modules (v0.2.0)
+        self.security = SecuritySuite(self.config)
+        self.crm = CustomerCRM(self.config)
+        self.price_optimizer = PriceOptimizer(self.config)
+        self.location_guide = MauiLocationGuide(self.config)
+        self.batch_importer = BatchImporter(self.config)
+        self.backup = BackupManager(self.config)
+        self.upload_pipeline = UploadPipeline(self.config)
 
         # ── Wire cross-module dependencies ──
         # Curation learns from attribution data
@@ -90,6 +105,28 @@ class MauiPhotoAgent:
         self.dashboard.set_scheduler(self.scheduler)
         self.dashboard.set_curation(self.curation)
         self.dashboard.set_website(self.website)
+
+        # New module wiring (v0.2.0)
+        # Price optimizer uses inventory + attribution + scheduler
+        self.price_optimizer.set_inventory(self.inventory)
+        self.price_optimizer.set_attribution(self.attribution)
+        self.price_optimizer.set_scheduler(self.scheduler)
+
+        # Batch importer uses inventory
+        self.batch_importer.set_inventory(self.inventory)
+
+        # Backup manager uses all data modules
+        self.backup.set_inventory(self.inventory)
+        self.backup.set_orders(self.orders)
+        self.backup.set_crm(self.crm)
+        self.backup.set_attribution(self.attribution)
+
+        # Upload pipeline uses everything
+        self.upload_pipeline.set_inventory(self.inventory)
+        self.upload_pipeline.set_website(self.website)
+        self.upload_pipeline.set_curation(self.curation)
+        self.upload_pipeline.set_social(self.social)
+        self.upload_pipeline.set_security(self.security)
 
         logger.info("MauiPhotoAgent initialized (mock_mode=%s)", self.config.mock_mode)
 
