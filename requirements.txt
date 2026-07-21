@@ -1,0 +1,7 @@
+# Core dependencies — pure Python, ARM64/Jetson friendly
+PyYAML>=6.0
+requests>=2.31
+Flask>=3.0
+
+# Tests
+pytest>=8.0

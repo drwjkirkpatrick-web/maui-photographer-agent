@@ -1,0 +1,1 @@
+"""Platform adapters — social media connectors with a common interface."""

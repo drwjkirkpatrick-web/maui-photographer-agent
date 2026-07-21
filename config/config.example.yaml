@@ -1,0 +1,66 @@
+# Maui Photographer Agent configuration
+# Copy to config/config.yaml and edit for your business
+
+photographer_name: "Your Name"
+business_name: "Maui Photo Co."
+website_url: "https://yourstore.com"
+website_api_key: ""  # Add when connecting real website API
+
+# Social media platforms — credentials added per-platform
+social_platforms:
+  instagram:
+    enabled: true
+    api_key: ""
+    api_secret: ""
+  facebook:
+    enabled: true
+    access_token: ""
+  pinterest:
+    enabled: true
+    api_key: ""
+  twitter:
+    enabled: false
+    api_key: ""
+    api_secret: ""
+    access_token: ""
+    access_token_secret: ""
+
+# Database paths (relative to project root)
+inventory_db_path: "data/inventory.db"
+orders_db_path: "data/orders.db"
+social_db_path: "data/social.db"
+attribution_db_path: "data/attribution.db"
+website_db_path: "data/website.db"
+
+# Pricing defaults (print size → USD)
+pricing_defaults:
+  "4x6": 15.00
+  "5x7": 25.00
+  "8x10": 45.00
+  "11x14": 75.00
+  "16x20": 125.00
+  "24x36": 250.00
+  "digital_only": 35.00
+
+# Print partners
+print_partners:
+  - name: "Bay Photo"
+    api_endpoint: ""
+  - name: "WHCC"
+    api_endpoint: ""
+  - name: "Local Maui Lab"
+    api_endpoint: ""
+
+# Posting schedule
+posting_schedule:
+  posts_per_day: 4
+  optimal_hours: [7, 12, 17, 19]  # 7am, noon, 5pm, 7pm HST
+
+# Attribution
+attribution_window_days: 30
+
+# Dashboard
+dashboard_port: 9194
+
+# Mock mode — true = no real API calls, in-memory/lightweight DBs
+mock_mode: true
