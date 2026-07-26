@@ -10,7 +10,7 @@ A companion agent for self-employed Maui photographers that:
   - Provides an owner-facing web dashboard
 """
 
-__version__ = "0.1.0"
+__version__ = "0.4.0"
 __all__ = [
     "core",
     "modules",

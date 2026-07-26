@@ -1,6 +1,6 @@
 # Maui Photographer Agent
 
-**Version 0.3.0**
+**Version 0.4.0**
 
 > A companion agent for self-employed Maui photographers that markets
 > photographs across social media, manages website listings, tracks live
@@ -223,6 +223,107 @@ the creative side.
 - Recent purchase notification popups
 - Combined social proof section for the website
 
+### v0.4.0 — 10 Social Media Workflow Modules
+
+The v0.4.0 wave focuses on the complete select → edit → post → analyze workflow
+that a photographer uses to create engaging social media content day after day.
+
+**Photo Selector** (`photo_selector.py`)
+- Best-of-shoot ranking — scores photos on a 0-100 scale using category popularity, tag richness, pricing, EXIF quality proxies, and platform-specific adjustments
+- Near-duplicate detection — identifies burst-mode shots using EXIF timestamp and file size proximity, keeps only the highest-scoring from each duplicate group
+- Curated set builder — ensures category variety so a selection isn't all sunsets or all ocean shots
+- Platform-specific selection — adjusts scoring weights per platform (e.g., portraits score higher on Instagram, landscapes on Pinterest)
+- Selection history tracking with SQLite
+- JSON/CSV export of selections
+
+**Caption Studio** (`caption_studio.py`)
+- Six caption tones: inspirational, informative, promotional, storytelling, community, minimal
+- Multi-tone A/B variant generation — produce 2+ caption variants per photo with hook strength scoring
+- Scroll-stopping hook line generation per category
+- Call-to-action (CTA) suggestions: sell, engage, follow
+- Platform-aware caption length truncation (Twitter 280 chars, Instagram 2200, etc.)
+- A/B test performance tracking by tone with SQLite
+- Best-tone-per-platform recommendations from historical data
+
+**Hashtag Researcher** (`hashtag_researcher.py`)
+- Four-tier hashtag pyramid: high-reach (1M+), mid-reach, niche, hyper-niche
+- Optimized hashtag sets using a 20/30/30/20 pyramid mix strategy per platform
+- Seasonal trending hashtags by month (whale season Jan-Feb, Lei Day May, etc.)
+- Branded hashtag generation from business name
+- Competition analysis — scores each hashtag by reach tier
+- Hashtag performance tracking with SQLite (top performing, underperforming)
+- Platform-specific optimal counts (IG 15, Pinterest 10, FB 5, Twitter 3)
+- Copy-paste export format
+
+**Edit Presets** (`edit_presets.py`)
+- Eight one-click presets tuned for Maui photography: ocean_vibrant, sunset_warm, beach_crisp, landscape_drama, wildlife_natural, portrait_glow, moody_cloudy, bw_classic
+- Platform-specific adjustments — Instagram gets +contrast/+saturation, Pinterest gets +exposure/+whites, Twitter gets +contrast for small-screen visibility
+- Intensity scaling — apply a preset at 50% strength for a subtle look
+- Auto-recommendation per photo category
+- Batch application across multiple photos
+- Parameter export as JSON for external editors (Lightroom, Darktable)
+- Preset application history tracking
+
+**Filter Studio** (`filter_studio.py`)
+- Gradient filters — linear top-to-bottom or bottom-to-top for sky darkening / foreground brightening
+- Radial filters — circular spotlighting with adjustable center, radius, and invert mode
+- Split toning — five cinematic presets: teal_orange, matte_film, maui_golden, pacific_blue, vintage_warm, plus custom split tones
+- Vignette — adjustable amount, midpoint, feather, and shape (round/elliptical)
+- Selective filters — rectangular region adjustments
+- Filter stacking — chain multiple filters on one photo
+- Filter application history tracking
+
+**Crop Advisor** (`crop_advisor.py`)
+- Platform-specific crop recommendations for all 7 social media formats (IG square/portrait/landscape/story, FB feed, Pinterest pin, Twitter card)
+- Intelligent center-crop algorithm preserving maximum image area
+- Composition advice per category (e.g., "Place horizon on the lower third for more sky impact")
+- Three composition grid overlays: rule of thirds, golden ratio, center cross
+- Safe zone calculation — the center region that won't be cropped on any platform
+- Crop quality score — how well the original aspect ratio matches the target
+- All-platform recommendations in one call
+- Crop history tracking
+
+**Post Composer** (`post_composer.py`)
+- Multi-platform post composition — single posts, carousels (2-10 photos), stories, reels
+- Auto-generates captions via CaptionStudio and hashtags via HashtagResearcher when connected
+- Accessibility alt text generation from photo category, tags, and location
+- Location tag and mention management
+- Instagram first-comment hashtag strategy (keeps caption clean, puts hashtags in first comment)
+- Cross-platform adaptation — same photos, platform-optimized packages for all 4 platforms
+- Carousel narrative flow with per-slide captions
+- Draft management: save, list, approve, reject
+- Post validation against platform limits (caption length, hashtag count, carousel size)
+
+**Engagement Predictor** (`engagement_predictor.py`)
+- Pre-post engagement prediction on a 0-100 scale using six weighted factors
+- Factor breakdown: photo score, caption quality, hashtag quality, timing score, category history, recency penalty
+- Confidence scoring — reflects how much historical data backs the prediction
+- Estimated engagement count per platform
+- Actionable recommendations ("Rewrite the caption with a stronger hook", "Schedule for a better time slot")
+- Prediction tracking — records predictions and resolves with actual outcomes
+- Prediction accuracy metrics over time (average error %, high-confidence accuracy)
+- Integrates with CurationEngine, CaptionStudio, HashtagResearcher, ViralScheduler, AttributionTracker, and SocialMediaManager
+
+**Post Scheduler Pro** (`post_scheduler_pro.py`)
+- Advanced queue management — add, remove, reorder, pause, resume scheduled posts
+- Best-slot finder — uses ViralScheduler data with fallback heuristics, avoids taken slots
+- Auto-schedule a full week of content with category rotation and platform spreading
+- Content rotation — prevents the same category on consecutive posts per platform
+- Conflict detection — flags posts scheduled too close together
+- Queue statistics by status and platform
+- JSON/CSV schedule export for external scheduling tools
+- Priority-based scheduling
+
+**Social Analytics** (`social_analytics.py`)
+- Cross-platform comparison — side-by-side metrics for Instagram, Facebook, Pinterest, Twitter/X
+- Content pillar analysis — performance by photo category across platforms
+- Engagement trends — 7-day rolling averages with up/down/stable trend detection
+- Best/worst performing posts per platform with caption previews
+- Content gap analysis — identifies underrepresented categories vs an ideal mix
+- Actionable recommendations based on analytics (platform focus, trend alerts, content gaps)
+- Analytics snapshot recording for historical tracking
+- Hashtag-based category inference when photo metadata isn't available
+
 ---
 
 ## Architecture
@@ -262,8 +363,18 @@ maui_photo/
 │   ├── seo_optimizer.py      # Meta tags, sitemap, JSON-LD, SEO scoring
 │   ├── analytics.py          # Self-hosted page view + conversion tracking
 │   ├── newsletter.py         # Email capture + announcement generation
-│   └── social_proof.py       # IG feed widget + rating badge + notifications
-├── main.py                   # Orchestrator — wires all modules
+│   ├── social_proof.py       # IG feed widget + rating badge + notifications
+│   ├── photo_selector.py     # Best-of-shoot ranking + duplicate detection + set builder
+│   ├── caption_studio.py     # 6-tone caption generation + A/B testing + hooks + CTAs
+│   ├── hashtag_researcher.py # 4-tier pyramid optimization + trending + competition analysis
+│   ├── edit_presets.py       # 8 one-click social presets + platform tuning + batch apply
+│   ├── filter_studio.py      # Gradient/radial/split-tone/vignette/selective filters + stacking
+│   ├── crop_advisor.py       # Platform crop recommendations + grid overlays + safe zones
+│   ├── post_composer.py      # Multi-platform composer: carousels, alt text, drafts, validation
+│   ├── engagement_predictor.py # Pre-post prediction + 6-factor scoring + accuracy tracking
+│   ├── post_scheduler_pro.py # Queue management + auto-schedule week + rotation + conflicts
+│   └── social_analytics.py   # Cross-platform comparison + trends + content gap analysis
+├── main.py                   # Orchestrator — wires all 43 modules
 └── __main__.py               # CLI (16 subcommands)
 ```
 
@@ -380,7 +491,7 @@ python -m maui_photo --help
 ## Testing
 
 ```bash
-# Run all 606 tests
+# Run all 761 tests
 python -m pytest
 
 # Run a specific module
@@ -409,15 +520,21 @@ No external ML dependencies. The viral scheduler uses pure-Python EMA.
 
 ## Project Stats
 
-- **33 modules** across core, adapters, and business logic
-- **606 tests** — all passing in mock mode
+- **43 modules** across core, adapters, and business logic
+- **761 tests** — all passing in mock mode
 - **0 external API dependencies** for testing
 - **16 CLI commands** for full workflow management
-- **3 release versions** — v0.1.0 (core), v0.2.0 (improvements), v0.3.0 (website)
+- **4 release versions** — v0.1.0 (core), v0.2.0 (improvements), v0.3.0 (website), v0.4.0 (social workflow)
 
 ---
 
 ## Changelog
+
+### v0.4.0
+- 10 social media workflow modules: photo selector, caption studio, hashtag researcher, edit presets, filter studio, crop advisor, post composer, engagement predictor, post scheduler pro, social analytics
+- Complete select → edit → post → analyze workflow for engaging social media content
+- 761 tests, 43 modules total
+- Full cross-module wiring: predictor integrates with 6 modules, post composer with 3, analytics with 2
 
 ### v0.3.0
 - 10 website improvement modules: Vercel deploy, portfolio gallery, print store, testimonials, about page, contact form, SEO optimizer, analytics, newsletter, social proof

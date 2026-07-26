@@ -64,6 +64,17 @@ from maui_photo.modules.social_proof import SocialProofWidget
 from maui_photo.modules.portfolio_gallery import PortfolioGallery
 from maui_photo.modules.print_store import PrintStore
 from maui_photo.modules.seo_optimizer import SEOOptimizer
+# Social media workflow modules (v0.4.0)
+from maui_photo.modules.photo_selector import PhotoSelector
+from maui_photo.modules.caption_studio import CaptionStudio
+from maui_photo.modules.hashtag_researcher import HashtagResearcher
+from maui_photo.modules.edit_presets import EditPresets
+from maui_photo.modules.filter_studio import FilterStudio
+from maui_photo.modules.crop_advisor import CropAdvisor
+from maui_photo.modules.post_composer import PostComposer
+from maui_photo.modules.engagement_predictor import EngagementPredictor
+from maui_photo.modules.post_scheduler_pro import PostSchedulerPro
+from maui_photo.modules.social_analytics import SocialAnalytics
 
 logger = logging.getLogger(__name__)
 
@@ -107,6 +118,17 @@ class MauiPhotoAgent:
         self.portfolio_gallery = PortfolioGallery(self.config)
         self.print_store = PrintStore(self.config, self.inventory, self.orders)
         self.seo = SEOOptimizer(self.config, self.website)
+        # Social media workflow modules (v0.4.0)
+        self.photo_selector = PhotoSelector(self.config)
+        self.caption_studio = CaptionStudio(self.config)
+        self.hashtag_researcher = HashtagResearcher(self.config)
+        self.edit_presets = EditPresets(self.config)
+        self.filter_studio = FilterStudio(self.config)
+        self.crop_advisor = CropAdvisor(self.config)
+        self.post_composer = PostComposer(self.config)
+        self.engagement_predictor = EngagementPredictor(self.config)
+        self.post_scheduler_pro = PostSchedulerPro(self.config)
+        self.social_analytics = SocialAnalytics(self.config)
 
         # ── Wire cross-module dependencies ──
         # Curation learns from attribution data
@@ -148,6 +170,39 @@ class MauiPhotoAgent:
         self.upload_pipeline.set_curation(self.curation)
         self.upload_pipeline.set_social(self.social)
         self.upload_pipeline.set_security(self.security)
+
+        # v0.4.0 social media workflow wiring
+        # Photo selector uses curation for scoring and attribution for history
+        self.photo_selector.set_curation_engine(self.curation)
+        self.photo_selector.set_attribution_tracker(self.attribution)
+
+        # Caption studio uses attribution for A/B test performance data
+        self.caption_studio.set_attribution_tracker(self.attribution)
+
+        # Hashtag researcher uses attribution and social for performance data
+        self.hashtag_researcher.set_attribution_tracker(self.attribution)
+        self.hashtag_researcher.set_social_manager(self.social)
+
+        # Post composer uses caption studio, hashtag researcher, and crop advisor
+        self.post_composer.set_caption_studio(self.caption_studio)
+        self.post_composer.set_hashtag_researcher(self.hashtag_researcher)
+        self.post_composer.set_crop_advisor(self.crop_advisor)
+
+        # Engagement predictor uses all data sources
+        self.engagement_predictor.set_curation_engine(self.curation)
+        self.engagement_predictor.set_caption_studio(self.caption_studio)
+        self.engagement_predictor.set_hashtag_researcher(self.hashtag_researcher)
+        self.engagement_predictor.set_scheduler(self.scheduler)
+        self.engagement_predictor.set_attribution_tracker(self.attribution)
+        self.engagement_predictor.set_social_manager(self.social)
+
+        # Post scheduler pro uses viral scheduler and social manager
+        self.post_scheduler_pro.set_scheduler(self.scheduler)
+        self.post_scheduler_pro.set_social_manager(self.social)
+
+        # Social analytics uses social manager and attribution
+        self.social_analytics.set_social_manager(self.social)
+        self.social_analytics.set_attribution_tracker(self.attribution)
 
         logger.info("MauiPhotoAgent initialized (mock_mode=%s)", self.config.mock_mode)
 
@@ -306,8 +361,17 @@ class MauiPhotoAgent:
 
     def close(self) -> None:
         """Clean up resources."""
-        for module in [self.inventory, self.orders, self.website,
-                       self.social, self.attribution]:
+        all_modules = [
+            self.inventory, self.orders, self.website,
+            self.social, self.attribution,
+            # v0.4.0 modules with SQLite connections
+            self.photo_selector, self.caption_studio,
+            self.hashtag_researcher, self.edit_presets,
+            self.filter_studio, self.crop_advisor,
+            self.post_composer, self.engagement_predictor,
+            self.post_scheduler_pro, self.social_analytics,
+        ]
+        for module in all_modules:
             if hasattr(module, "close"):
                 try:
                     module.close()
